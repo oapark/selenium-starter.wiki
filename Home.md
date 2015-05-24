@@ -635,5 +635,29 @@ Refactoring the test code: `TestRequestInfoPage.java`
 
     }
 
+new code:
 
-      
+    //IN TestRequestInfoPage.java
+    @Before
+    public void before() {
+        driver = new FirefoxDriver();
+        page = new RequestInfoPage(driver);
+
+        page.get();
+    }
+
+    //IN RequestInfoPage.java
+    import static org.junit.Assert.assertThat;
+    import static org.junit.matchers.JUnitMatchers.containsString;
+    @Override
+    protected void isLoaded() throws Error {
+    	assertThat(driver.getTitle(), containsString("Request Info Today"));
+    	System.out.println("done loading: " + this.getClass().getName());
+    }
+    
+    @Override
+    protected void load() {
+    	System.out.println("loading " + this.getClass().getName() + "...");
+    	driver.get("http://www.mills.edu/admission/graduate/request_info.php");
+        driver = driver.switchTo().frame(0);
+    }
