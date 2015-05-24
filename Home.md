@@ -575,3 +575,65 @@ From the test code: `TestRequestInfoPage.java`
             page.clickReset();
         }
     }
+
+
+# Using `LoadableComponent` to ensure successful page loading and help stabilize test execution.
+`LoadableCompnent` can help stabilize the test automation by ensuring successful page loading. 
+Here, 2 abstract methods are available to help do this. 
+
+* `protected void load()`: invoked when the page is created, it is here that you include `driver.get(URL)`.
+* `protected void isLoaded()`: invoked when page loading is completed. Here, you can add assertions on the page.
+
+Refactoring `RequestInfoPage` to use `LoadableComponent`:
+
+    import static org.junit.Assert.assertThat;
+    import static org.junit.matchers.JUnitMatchers.containsString;
+
+    public class RequestInfoPage extends LoadableComponent<RequestInfoPage> {
+
+        private WebDriver driver;
+
+        public RequestInfoPage(WebDriver driver) {
+            this.driver = driver;
+            PageFactory.initElements(driver, this);
+        }
+
+        ....
+
+        @Override
+        protected void isLoaded() throws Error {
+            assertThat(driver.getTitle(), containsString(partialTitle));
+
+            System.out.println("done loading: " + this.getClass().getName());
+        }
+
+        @Override
+        protected void load() {
+            System.out.println("loading " + this.getClass().getName() + " ...");
+
+            driver.get("http://www.mills.edu/admission/graduate/request_info.php");
+        }
+
+        ....
+    }
+
+Refactoring the test code: `TestRequestInfoPage.java`
+
+    public class TestRequestInfoPage {
+
+        private WebDriver driver;
+        private RequestInfoPage page;
+
+        @Before
+        public void before() {
+            driver = new FirefoxDriver();
+            page = new RequestInfoPage(driver);
+            page.get();  // load the page this way
+        }
+
+        ...
+
+    }
+
+
+      
